@@ -169,6 +169,20 @@
     ::-webkit-scrollbar{width:3px}
     ::-webkit-scrollbar-track{background:transparent}
     ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+    /* ── LOVE POPUP ── */
+    .love-overlay{position:fixed;inset:0;z-index:999;background:rgba(10,14,26,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;animation:lFadeIn .25s ease}
+    .love-overlay.hiding{animation:lFadeOut .25s ease forwards}
+    @keyframes lFadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes lFadeOut{from{opacity:1}to{opacity:0}}
+    .love-card{background:linear-gradient(150deg,#1c0a2e 0%,#22103a 60%,#1a0d28 100%);border:1.5px solid rgba(255,120,160,.4);border-radius:24px;padding:38px 28px 30px;text-align:center;max-width:310px;width:100%;animation:lPopIn .38s cubic-bezier(.175,.885,.32,1.275)}
+    @keyframes lPopIn{from{opacity:0;transform:scale(.75) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .love-heart{font-size:62px;display:block;margin-bottom:16px;animation:lHeartbeat 1.4s ease-in-out infinite}
+    @keyframes lHeartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.22)}28%{transform:scale(1)}42%{transform:scale(1.1)}56%{transform:scale(1)}}
+    .love-msg{font-size:19px;font-weight:600;line-height:1.55;color:#fff;margin-bottom:24px;letter-spacing:-.1px}
+    .love-msg span{color:#ff8fab;font-weight:700}
+    .love-btn{background:linear-gradient(135deg,#ff6b9d 0%,#ff4d6d 100%);color:#fff;border:none;border-radius:50px;padding:14px 36px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(255,77,109,.35);transition:transform .12s,opacity .15s}
+    .love-btn:active{transform:scale(.95);opacity:.88}
   </style>
 </head>
 <body>
@@ -339,6 +353,15 @@
     </div>
   </div>
 
+  <!-- ═══ LOVE POPUP ═══ -->
+  <div id="love-overlay" class="love-overlay" style="display:none" onclick="if(event.target===this)closeLovePopup()">
+    <div class="love-card">
+      <span class="love-heart">❤️</span>
+      <div class="love-msg">Viel Erfolg <span>mein Schatz!</span><br>Ich liebe dich und<br>du schaffst das!</div>
+      <button class="love-btn" onclick="closeLovePopup()">Danke! 💪</button>
+    </div>
+  </div>
+
 </div>
 <script src="questions.js"></script>
 <script>
@@ -486,6 +509,7 @@ function selectPQ(idx){
   const ok=idx===q.correct;
   P.total++;
   if(ok)P.ok++;
+  if(P.total%10===0)showLovePopup();
 
   const prog=loadProg();
   const key=String(q.id);
@@ -707,6 +731,18 @@ function renderResults(qs,answers,correct,total,dur){
     </div>`;
   }).join('');
   if(wrongs.length>20)revEl.innerHTML+=`<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:8px">…and ${wrongs.length-20} more</div>`;
+}
+
+// ── LOVE POPUP ──
+function showLovePopup(){
+  const el=document.getElementById('love-overlay');
+  el.classList.remove('hiding');
+  el.style.display='flex';
+}
+function closeLovePopup(){
+  const el=document.getElementById('love-overlay');
+  el.classList.add('hiding');
+  setTimeout(()=>{el.style.display='none';el.classList.remove('hiding');},260);
 }
 
 // ── Init ──
