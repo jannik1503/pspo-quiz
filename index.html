@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PSPO I Prep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --card: #111827;
+      --card2: #1a2438;
+      --accent: #00d4a8;
+      --accent-dim: rgba(0,212,168,0.10);
+      --accent-border: rgba(0,212,168,0.30);
+      --text: #e2e8f0;
+      --text-muted: #6b7280;
+      --text-dim: #9ca3af;
+      --correct: #10b981;
+      --correct-dim: rgba(16,185,129,0.12);
+      --correct-border: rgba(16,185,129,0.35);
+      --wrong: #ef4444;
+      --wrong-dim: rgba(239,68,68,0.12);
+      --wrong-border: rgba(239,68,68,0.35);
+      --warn: #f59e0b;
+      --border: #1f2937;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100dvh;overflow-x:hidden}
+    #app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative}
+    .screen{display:none;flex-direction:column;min-height:100dvh}
+    .screen.active{display:flex}
+
+    /* ── Shared ── */
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 24px;border-radius:var(--radius);border:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s,transform .12s;width:100%}
+    .btn:active{opacity:.82;transform:scale(.98)}
+    .btn-primary{background:var(--accent);color:#0a0e1a}
+    .btn-secondary{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
+    .icon-btn{width:40px;height:40px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;color:var(--text-dim)}
+    .badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px;white-space:nowrap}
+    .badge-category{background:var(--accent-dim);color:var(--accent)}
+    .badge-easy{background:rgba(16,185,129,.12);color:#10b981}
+    .badge-medium{background:rgba(245,158,11,.12);color:#f59e0b}
+    .badge-hard{background:rgba(239,68,68,.12);color:#ef4444}
+    .section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:12px}
+    .fade-in{animation:fadeUp .2s ease both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ── HOME ── */
+    .home-top{padding:52px 20px 20px}
+    .home-brand{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+    .home-brand-icon{width:42px;height:42px;background:var(--accent-dim);border:1.5px solid var(--accent-border);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .home-brand h1{font-size:24px;font-weight:700;letter-spacing:-.3px}
+    .home-subtitle{color:var(--text-muted);font-size:13px;padding-left:53px}
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 20px}
+    .stat-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px}
+    .stat-val{font-size:26px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:4px}
+    .stat-lbl{font-size:12px;color:var(--text-muted);font-weight:500}
+    .modes{padding:0 20px 20px;display:flex;flex-direction:column;gap:11px}
+    .mode-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:18px 50px 18px 18px;cursor:pointer;text-align:left;width:100%;position:relative;transition:border-color .15s,transform .12s;font-family:'DM Sans',sans-serif}
+    .mode-card:active{transform:scale(.98)}
+    .mode-card.featured{border-color:var(--accent-border);background:linear-gradient(135deg,var(--card) 0%,rgba(0,212,168,.06) 100%)}
+    .mode-icon{font-size:26px;margin-bottom:8px;display:block}
+    .mode-title{font-size:17px;font-weight:600;margin-bottom:4px;color:var(--text)}
+    .mode-desc{font-size:12px;color:var(--text-muted);line-height:1.4}
+    .mode-arrow{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:22px;font-weight:300}
+    .history-section{padding:0 20px 32px}
+    .history-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px}
+    .history-pct{font-size:18px;font-weight:700}
+    .history-pct.pass{color:var(--correct)}
+    .history-pct.fail{color:var(--wrong)}
+    .history-meta{font-size:12px;color:var(--text-muted);margin-top:2px}
+    .no-history{color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0}
+
+    /* ── PRACTICE ── */
+    .prac-header{padding:16px 16px 0;display:flex;align-items:center;gap:10px}
+    .prac-header-info{flex:1;text-align:right}
+    .prac-score{font-size:15px;font-weight:700}
+    .prac-score-sub{font-size:11px;color:var(--text-muted)}
+    .progress-wrap{padding:12px 16px 4px}
+    .progress-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+    .progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+    .q-area{padding:12px 16px 16px;flex:1;display:flex;flex-direction:column}
+    .q-meta{display:flex;align-items:center;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+    .q-counter{font-size:12px;color:var(--text-muted);margin-left:auto}
+    .q-text{font-size:16px;font-weight:500;line-height:1.55;margin-bottom:18px;color:var(--text)}
+    .options{display:flex;flex-direction:column;gap:9px}
+    .opt{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 14px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);line-height:1.4;display:flex;align-items:flex-start;gap:11px;transition:border-color .13s,background .13s;width:100%}
+    .opt:active:not(:disabled){transform:scale(.98)}
+    .opt:disabled{cursor:default}
+    .opt-letter{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text-muted);transition:background .13s,color .13s}
+    .opt.selected{border-color:var(--accent);background:var(--accent-dim)}
+    .opt.selected .opt-letter{background:var(--accent);color:#0a0e1a}
+    .opt.correct{border-color:var(--correct);background:var(--correct-dim)}
+    .opt.correct .opt-letter{background:var(--correct);color:#fff}
+    .opt.wrong{border-color:var(--wrong);background:var(--wrong-dim)}
+    .opt.wrong .opt-letter{background:var(--wrong);color:#fff}
+    .exp-panel{margin-top:14px;padding:13px 14px;border-radius:var(--radius);font-size:13px;line-height:1.55;display:none}
+    .exp-panel.show{display:block;animation:fadeUp .2s ease}
+    .exp-panel.correct-exp{background:var(--correct-dim);border:1.5px solid var(--correct-border)}
+    .exp-panel.wrong-exp{background:var(--wrong-dim);border:1.5px solid var(--wrong-border)}
+    .exp-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+    .correct-exp .exp-label{color:var(--correct)}
+    .wrong-exp .exp-label{color:var(--wrong)}
+    .next-wrap{padding:14px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+    .prac-complete{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
+    .complete-icon{font-size:60px;margin-bottom:18px}
+    .complete-title{font-size:22px;font-weight:700;margin-bottom:6px}
+    .complete-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px;line-height:1.4}
+    .complete-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin-bottom:28px}
+    .cs-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px 8px}
+    .cs-val{font-size:22px;font-weight:700;color:var(--accent);margin-bottom:3px}
+    .cs-lbl{font-size:11px;color:var(--text-muted)}
+    .complete-btns{display:flex;flex-direction:column;gap:10px;width:100%}
+
+    /* ── EXAM ── */
+    .exam-header{padding:13px 16px;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1.5px solid var(--border)}
+    .timer{font-size:15px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px}
+    .timer.warn{color:var(--warn)}
+    .timer.danger{color:var(--wrong)}
+    .exam-counter{flex:1;text-align:center;font-size:13px;color:var(--text-muted)}
+    .exam-counter strong{color:var(--text)}
+    .exam-submit-btn{font-size:12px;font-weight:600;color:var(--accent);background:none;border:1.5px solid var(--accent-border);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+    .exam-prog{height:3px;background:var(--border)}
+    .exam-prog-fill{height:100%;background:var(--accent);transition:width .25s}
+    .exam-body{flex:1;padding:18px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .exam-q-meta{display:flex;align-items:center;gap:7px;margin-bottom:14px}
+    .answered-badge{margin-left:auto;font-size:11px;font-weight:600;color:var(--accent)}
+    .unanswered-badge{margin-left:auto;font-size:11px;color:var(--text-muted)}
+    .exam-nav{padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;background:var(--card);border-top:1.5px solid var(--border)}
+    .nav-btn{flex:1;padding:13px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s}
+    .nav-btn:disabled{opacity:.35;cursor:default}
+    .nav-btn.accent{background:var(--accent);color:#0a0e1a;border-color:var(--accent)}
+
+    /* ── RESULTS ── */
+    .results-header{padding:14px 16px;display:flex;align-items:center;background:var(--card);border-bottom:1.5px solid var(--border)}
+    .results-header h2{margin-left:10px;font-size:18px;font-weight:600}
+    .results-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 32px}
+    .score-center{text-align:center;padding:28px 0 22px}
+    .score-ring{width:148px;height:148px;margin:0 auto 18px;position:relative}
+    .score-ring svg{transform:rotate(-90deg)}
+    .score-inner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+    .score-pct{font-size:30px;font-weight:700;line-height:1}
+    .score-frac{font-size:12px;color:var(--text-muted);margin-top:2px}
+    .pass-pill{display:inline-block;padding:5px 16px;border-radius:100px;font-size:12px;font-weight:700;margin-bottom:6px}
+    .pass-pill.pass{background:var(--correct-dim);color:var(--correct)}
+    .pass-pill.fail{background:var(--wrong-dim);color:var(--wrong)}
+    .score-note{font-size:12px;color:var(--text-muted)}
+    .r-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px}
+    .r-stat{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:13px 8px;text-align:center}
+    .r-stat-val{font-size:20px;font-weight:700;margin-bottom:3px}
+    .r-stat-lbl{font-size:11px;color:var(--text-muted)}
+    .cat-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .cat-name{font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .cat-bar{width:70px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;flex-shrink:0}
+    .cat-bar-fill{height:100%;border-radius:3px}
+    .cat-pct{font-size:12px;font-weight:600;width:32px;text-align:right;flex-shrink:0}
+    .review-item{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:13px;margin-bottom:9px}
+    .review-q{font-size:13px;line-height:1.45;margin-bottom:9px;color:var(--text)}
+    .review-ans{font-size:12px;padding:5px 10px;border-radius:6px;margin-bottom:4px;line-height:1.4}
+    .review-ans.wrong-ans{background:var(--wrong-dim);color:var(--wrong)}
+    .review-ans.correct-ans{background:var(--correct-dim);color:var(--correct)}
+    .results-btns{display:flex;flex-direction:column;gap:10px}
+
+    ::-webkit-scrollbar{width:3px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ HOME ═══ -->
+  <div id="screen-home" class="screen active">
+    <div class="home-top">
+      <div class="home-brand">
+        <div class="home-brand-icon">📋</div>
+        <h1>PSPO I Prep</h1>
+      </div>
+      <div class="home-subtitle">Professional Scrum Product Owner</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="h-mastered">0</div>
+        <div class="stat-lbl">Questions Mastered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="h-avg">—</div>
+        <div class="stat-lbl">Avg Exam Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="h-streak">0</div>
+        <div class="stat-lbl">Day Streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="h-exams">0</div>
+        <div class="stat-lbl">Exams Taken</div>
+      </div>
+    </div>
+
+    <div style="padding:0 20px 10px">
+      <div class="section-label">Study Mode</div>
+    </div>
+    <div class="modes">
+      <button class="mode-card featured" onclick="startPractice()">
+        <span class="mode-icon">🧠</span>
+        <div class="mode-title">Practice Mode</div>
+        <div class="mode-desc">Spaced repetition · Wrong answers reappear · Full explanations</div>
+        <span class="mode-arrow">›</span>
+      </button>
+      <button class="mode-card" onclick="startExam()">
+        <span class="mode-icon">⏱</span>
+        <div class="mode-title">Mock Exam</div>
+        <div class="mode-desc">60 questions · 60 min timer · Simulates real PSPO I</div>
+        <span class="mode-arrow">›</span>
+      </button>
+    </div>
+
+    <div class="history-section">
+      <div class="section-label">Recent Exams</div>
+      <div id="h-history"></div>
+    </div>
+  </div>
+
+  <!-- ═══ PRACTICE ═══ -->
+  <div id="screen-practice" class="screen">
+    <div class="prac-header">
+      <div class="icon-btn" onclick="exitPractice()">←</div>
+      <div class="prac-header-info">
+        <div class="prac-score" id="p-score-disp">0 / 0</div>
+        <div class="prac-score-sub">correct this session</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="p-prog" style="width:0%"></div></div>
+    </div>
+
+    <div id="p-q-view" class="q-area fade-in">
+      <div class="q-meta">
+        <span class="badge badge-category" id="p-cat">Category</span>
+        <span class="badge" id="p-diff">Easy</span>
+        <span class="q-counter" id="p-count">1 / 100</span>
+      </div>
+      <div class="q-text" id="p-qtext"></div>
+      <div class="options" id="p-opts"></div>
+      <div class="exp-panel" id="p-exp">
+        <div class="exp-label" id="p-exp-lbl"></div>
+        <div id="p-exp-body"></div>
+      </div>
+    </div>
+
+    <div id="p-complete-view" class="prac-complete" style="display:none">
+      <div class="complete-icon">🎉</div>
+      <div class="complete-title">Session Complete!</div>
+      <div class="complete-sub" id="p-complete-msg">Great work on this session.</div>
+      <div class="complete-stats">
+        <div class="cs-card"><div class="cs-val" id="cs-correct">0</div><div class="cs-lbl">Correct</div></div>
+        <div class="cs-card"><div class="cs-val" id="cs-total">0</div><div class="cs-lbl">Answered</div></div>
+        <div class="cs-card"><div class="cs-val" id="cs-pct">0%</div><div class="cs-lbl">Accuracy</div></div>
+      </div>
+      <div class="complete-btns">
+        <button class="btn btn-primary" onclick="startPractice()">Practice Again</button>
+        <button class="btn btn-secondary" onclick="showHome()">Back to Home</button>
+      </div>
+    </div>
+
+    <div class="next-wrap" id="p-next-wrap" style="display:none">
+      <button class="btn btn-primary" id="p-next-btn" onclick="nextPracticeQ()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- ═══ EXAM ═══ -->
+  <div id="screen-exam" class="screen">
+    <div class="exam-header">
+      <div class="timer" id="e-timer">⏱ 60:00</div>
+      <div class="exam-counter">Q <strong id="e-qnum">1</strong> / <strong id="e-qtotal">60</strong></div>
+      <button class="exam-submit-btn" onclick="confirmSubmit()">Submit</button>
+    </div>
+    <div class="exam-prog"><div class="exam-prog-fill" id="e-prog" style="width:0%"></div></div>
+    <div class="exam-body">
+      <div class="exam-q-meta">
+        <span class="badge badge-category" id="e-cat">Category</span>
+        <span class="badge" id="e-diff">Easy</span>
+        <span id="e-ans-badge" class="unanswered-badge">Not answered</span>
+      </div>
+      <div class="q-text" id="e-qtext"></div>
+      <div class="options" id="e-opts"></div>
+    </div>
+    <div class="exam-nav">
+      <button class="nav-btn" id="e-prev" onclick="examNav(-1)">← Prev</button>
+      <button class="nav-btn accent" id="e-next" onclick="examNav(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══ RESULTS ═══ -->
+  <div id="screen-results" class="screen">
+    <div class="results-header">
+      <div class="icon-btn" onclick="showHome()">←</div>
+      <h2>Exam Results</h2>
+    </div>
+    <div class="results-body">
+      <div class="score-center">
+        <div class="score-ring">
+          <svg width="148" height="148" viewBox="0 0 148 148">
+            <circle cx="74" cy="74" r="62" fill="none" stroke="var(--border)" stroke-width="13"/>
+            <circle id="r-arc" cx="74" cy="74" r="62" fill="none" stroke="var(--accent)" stroke-width="13"
+              stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="389.56"/>
+          </svg>
+          <div class="score-inner">
+            <div class="score-pct" id="r-pct">0%</div>
+            <div class="score-frac" id="r-frac">0/60</div>
+          </div>
+        </div>
+        <div class="pass-pill" id="r-pill">—</div><br>
+        <div class="score-note" id="r-note">Pass threshold: 85%</div>
+      </div>
+
+      <div class="r-stats">
+        <div class="r-stat"><div class="r-stat-val" id="r-correct" style="color:var(--correct)">0</div><div class="r-stat-lbl">Correct</div></div>
+        <div class="r-stat"><div class="r-stat-val" id="r-wrong" style="color:var(--wrong)">0</div><div class="r-stat-lbl">Wrong</div></div>
+        <div class="r-stat"><div class="r-stat-val" id="r-time">0:00</div><div class="r-stat-lbl">Time Used</div></div>
+      </div>
+
+      <div class="section-label">By Category</div>
+      <div id="r-cats" style="margin-bottom:22px"></div>
+
+      <div class="section-label">Wrong Answers</div>
+      <div id="r-review" style="margin-bottom:24px"></div>
+
+      <div class="results-btns">
+        <button class="btn btn-primary" onclick="startExam()">Retake Exam</button>
+        <button class="btn btn-secondary" onclick="showHome()">Back to Home</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="questions.js"></script>
+<script>
+// ── Storage ──
+function loadProg(){try{return JSON.parse(localStorage.getItem('pspo_prog')||'{}')}catch{return{}}}
+function saveProg(p){localStorage.setItem('pspo_prog',JSON.stringify(p))}
+function loadExams(){try{return JSON.parse(localStorage.getItem('pspo_exams')||'[]')}catch{return[]}}
+function saveExams(e){localStorage.setItem('pspo_exams',JSON.stringify(e))}
+function loadStreak(){try{return JSON.parse(localStorage.getItem('pspo_streak')||'{"count":0,"last":""}')}catch{return{count:0,last:''}}}
+function bumpStreak(){
+  const today=new Date().toDateString();
+  const s=loadStreak();
+  if(s.last===today)return;
+  const yest=new Date(Date.now()-86400000).toDateString();
+  s.count=(s.last===yest)?s.count+1:1;
+  s.last=today;
+  localStorage.setItem('pspo_streak',JSON.stringify(s));
+}
+
+// ── Utilities ──
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+const LETTERS=['A','B','C','D'];
+function capFirst(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function fmtTime(s){const m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')}
+
+// ── Screen routing ──
+let examTimerHandle=null;
+
+function showScreen(id){
+  if(examTimerHandle&&id!=='exam'){clearInterval(examTimerHandle);examTimerHandle=null;}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+function showHome(){showScreen('home');renderHome();}
+
+// ── HOME ──
+function renderHome(){
+  const prog=loadProg();
+  const exams=loadExams();
+  const streak=loadStreak();
+
+  const mastered=Object.values(prog).filter(q=>{
+    const t=q.c+q.w;return t>=2&&q.c/t>=0.7;
+  }).length;
+  document.getElementById('h-mastered').textContent=mastered;
+
+  if(exams.length){
+    const slice=exams.slice(-5);
+    const avg=Math.round(slice.reduce((a,e)=>a+e.score/e.total*100,0)/slice.length);
+    document.getElementById('h-avg').textContent=avg+'%';
+  } else {
+    document.getElementById('h-avg').textContent='—';
+  }
+  document.getElementById('h-streak').textContent=streak.count;
+  document.getElementById('h-exams').textContent=exams.length;
+
+  const hEl=document.getElementById('h-history');
+  if(!exams.length){
+    hEl.innerHTML='<div class="no-history">No exams taken yet. Try a mock exam!</div>';
+    return;
+  }
+  hEl.innerHTML=[...exams].reverse().slice(0,4).map(e=>{
+    const pct=Math.round(e.score/e.total*100);
+    const pass=pct>=85;
+    return`<div class="history-item">
+      <div>
+        <div class="history-pct ${pass?'pass':'fail'}">${pct}% ${pass?'✓':'✗'}</div>
+        <div class="history-meta">${e.score}/${e.total} correct</div>
+      </div>
+      <div style="text-align:right">
+        <div class="history-meta">${e.date}</div>
+        <div class="history-meta">${fmtTime(e.dur)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PRACTICE ──
+let P=null;
+
+function startPractice(){
+  bumpStreak();
+  const prog=loadProg();
+  let deck=shuffle(window.QUESTIONS);
+  // Surface questions with higher wrong ratios first
+  deck.sort((a,b)=>{
+    const pa=prog[a.id]||{c:0,w:0};
+    const pb=prog[b.id]||{c:0,w:0};
+    return(pb.w/(pb.c+pb.w+1))-(pa.w/(pa.c+pa.w+1));
+  });
+  P={deck,wrongQ:[],di:0,wi:0,inWrong:false,ok:0,total:0,answered:false};
+  document.getElementById('p-q-view').style.display='flex';
+  document.getElementById('p-complete-view').style.display='none';
+  document.getElementById('p-next-wrap').style.display='none';
+  showScreen('practice');
+  renderPQ();
+}
+
+function curPQ(){return P.inWrong?P.wrongQ[P.wi]:P.deck[P.di];}
+
+function renderPQ(){
+  const q=curPQ();
+  if(!q){showPracticeComplete();return;}
+  P.answered=false;
+
+  document.getElementById('p-cat').textContent=q.category;
+  const dEl=document.getElementById('p-diff');
+  dEl.textContent=capFirst(q.difficulty);
+  dEl.className='badge badge-'+q.difficulty;
+
+  const done=P.inWrong?P.wi:P.di;
+  const tot=P.inWrong?P.wrongQ.length:P.deck.length;
+  let ct=`${done+1} / ${tot}`;
+  if(!P.inWrong&&P.wrongQ.length)ct+=` +${P.wrongQ.length}↩`;
+  if(P.inWrong)ct=`Review ${P.wi+1}/${P.wrongQ.length}`;
+  document.getElementById('p-count').textContent=ct;
+
+  const pct=P.inWrong?(P.wi/P.wrongQ.length)*100:(P.di/P.deck.length)*100;
+  document.getElementById('p-prog').style.width=pct+'%';
+  document.getElementById('p-score-disp').textContent=`${P.ok} / ${P.total}`;
+  document.getElementById('p-qtext').textContent=q.question;
+
+  const opEl=document.getElementById('p-opts');
+  opEl.innerHTML='';
+  q.options.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="opt-letter">${LETTERS[i]}</span><span>${o}</span>`;
+    b.onclick=()=>selectPQ(i);
+    opEl.appendChild(b);
+  });
+
+  document.getElementById('p-exp').className='exp-panel';
+  document.getElementById('p-next-wrap').style.display='none';
+}
+
+function selectPQ(idx){
+  if(P.answered)return;
+  P.answered=true;
+  const q=curPQ();
+  const ok=idx===q.correct;
+  P.total++;
+  if(ok)P.ok++;
+
+  const prog=loadProg();
+  const key=String(q.id);
+  if(!prog[key])prog[key]={c:0,w:0};
+  if(ok)prog[key].c++;
+  else{
+    prog[key].w++;
+    // Add to wrong queue (max 2 repetitions per question per session)
+    if(P.wrongQ.filter(x=>x.id===q.id).length<2)P.wrongQ.push(q);
+  }
+  saveProg(prog);
+
+  document.getElementById('p-score-disp').textContent=`${P.ok} / ${P.total}`;
+
+  const btns=document.getElementById('p-opts').children;
+  for(let i=0;i<btns.length;i++){
+    btns[i].disabled=true;
+    if(i===q.correct)btns[i].classList.add('correct');
+    else if(i===idx&&!ok)btns[i].classList.add('wrong');
+  }
+
+  const expEl=document.getElementById('p-exp');
+  expEl.className='exp-panel show '+(ok?'correct-exp':'wrong-exp');
+  document.getElementById('p-exp-lbl').textContent=ok?'✓ Correct!':'✗ Incorrect';
+  document.getElementById('p-exp-body').textContent=q.explanation;
+
+  document.getElementById('p-next-wrap').style.display='block';
+  const atMainEnd=!P.inWrong&&P.di>=P.deck.length-1;
+  const atWrongEnd=P.inWrong&&P.wi>=P.wrongQ.length-1;
+  const noMore=(atMainEnd&&!P.wrongQ.length)||(atWrongEnd);
+  document.getElementById('p-next-btn').textContent=noMore?'Finish Session':'Next Question →';
+}
+
+function nextPracticeQ(){
+  if(P.inWrong){
+    P.wi++;
+    if(P.wi>=P.wrongQ.length){showPracticeComplete();return;}
+  } else {
+    P.di++;
+    if(P.di>=P.deck.length){
+      if(P.wrongQ.length){
+        P.inWrong=true;
+        P.wrongQ=shuffle(P.wrongQ);
+        P.wi=0;
+      } else {showPracticeComplete();return;}
+    }
+  }
+  document.getElementById('p-next-wrap').style.display='none';
+  renderPQ();
+}
+
+function showPracticeComplete(){
+  document.getElementById('p-q-view').style.display='none';
+  document.getElementById('p-next-wrap').style.display='none';
+  document.getElementById('p-complete-view').style.display='flex';
+  const pct=P.total?Math.round(P.ok/P.total*100):0;
+  document.getElementById('cs-correct').textContent=P.ok;
+  document.getElementById('cs-total').textContent=P.total;
+  document.getElementById('cs-pct').textContent=pct+'%';
+  const msg=pct>=85?'Excellent! You\'re on track for the exam!':pct>=70?'Good work! Review weak categories.':'Keep going — repetition builds mastery.';
+  document.getElementById('p-complete-msg').textContent=msg;
+}
+
+function exitPractice(){
+  if(P&&P.total>0&&!confirm('Exit practice session?'))return;
+  showHome();
+}
+
+// ── EXAM ──
+let E=null;
+
+function startExam(){
+  bumpStreak();
+  const qs=shuffle(window.QUESTIONS).slice(0,60);
+  E={qs,answers:new Array(60).fill(null),cur:0,start:Date.now(),timeLeft:3600,submitted:false};
+  if(examTimerHandle)clearInterval(examTimerHandle);
+  examTimerHandle=setInterval(tickTimer,1000);
+  showScreen('exam');
+  renderEQ();
+}
+
+function tickTimer(){
+  if(!E||E.submitted)return;
+  E.timeLeft=Math.max(0,3600-Math.floor((Date.now()-E.start)/1000));
+  const mins=Math.floor(E.timeLeft/60),secs=E.timeLeft%60;
+  const tEl=document.getElementById('e-timer');
+  tEl.textContent=`⏱ ${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  tEl.className='timer'+(E.timeLeft<300?' danger':E.timeLeft<600?' warn':'');
+  if(!E.timeLeft){clearInterval(examTimerHandle);examTimerHandle=null;submitExam();}
+}
+
+function renderEQ(){
+  const q=E.qs[E.cur];
+  document.getElementById('e-qnum').textContent=E.cur+1;
+  document.getElementById('e-qtotal').textContent=E.qs.length;
+  document.getElementById('e-prog').style.width=((E.cur+1)/E.qs.length*100)+'%';
+  document.getElementById('e-cat').textContent=q.category;
+  const dEl=document.getElementById('e-diff');
+  dEl.textContent=capFirst(q.difficulty);
+  dEl.className='badge badge-'+q.difficulty;
+  const ans=E.answers[E.cur];
+  const badge=document.getElementById('e-ans-badge');
+  if(ans!==null){badge.textContent='✓ Answered';badge.className='answered-badge';}
+  else{badge.textContent='Not answered';badge.className='unanswered-badge';}
+  document.getElementById('e-qtext').textContent=q.question;
+  const opEl=document.getElementById('e-opts');
+  opEl.innerHTML='';
+  q.options.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'+(ans===i?' selected':'');
+    b.innerHTML=`<span class="opt-letter">${LETTERS[i]}</span><span>${o}</span>`;
+    b.onclick=()=>selectEQ(i);
+    opEl.appendChild(b);
+  });
+  document.getElementById('e-prev').disabled=E.cur===0;
+  const isLast=E.cur===E.qs.length-1;
+  const nBtn=document.getElementById('e-next');
+  nBtn.textContent=isLast?'Review & Submit':'Next →';
+}
+
+function selectEQ(idx){
+  E.answers[E.cur]=idx;
+  const badge=document.getElementById('e-ans-badge');
+  badge.textContent='✓ Answered';badge.className='answered-badge';
+  const btns=document.getElementById('e-opts').children;
+  for(let i=0;i<btns.length;i++)btns[i].className='opt'+(i===idx?' selected':'');
+}
+
+function examNav(d){
+  if(d===1&&E.cur===E.qs.length-1){confirmSubmit();return;}
+  const n=E.cur+d;
+  if(n>=0&&n<E.qs.length){E.cur=n;renderEQ();}
+}
+
+function confirmSubmit(){
+  const unanswered=E.answers.filter(a=>a===null).length;
+  const msg=unanswered?`You have ${unanswered} unanswered question${unanswered>1?'s':''}. Submit anyway?`:'Submit your exam now?';
+  if(confirm(msg))submitExam();
+}
+
+function submitExam(){
+  if(!E||E.submitted)return;
+  E.submitted=true;
+  clearInterval(examTimerHandle);examTimerHandle=null;
+  let correct=0;
+  E.qs.forEach((q,i)=>{if(E.answers[i]===q.correct)correct++;});
+  const dur=Math.floor((Date.now()-E.start)/1000);
+  const exams=loadExams();
+  exams.push({date:new Date().toLocaleDateString(),score:correct,total:E.qs.length,dur});
+  saveExams(exams);
+  const prog=loadProg();
+  E.qs.forEach((q,i)=>{
+    const key=String(q.id);
+    if(!prog[key])prog[key]={c:0,w:0};
+    if(E.answers[i]===q.correct)prog[key].c++;
+    else if(E.answers[i]!==null)prog[key].w++;
+  });
+  saveProg(prog);
+  renderResults(E.qs,E.answers,correct,E.qs.length,dur);
+  showScreen('results');
+}
+
+// ── RESULTS ──
+function renderResults(qs,answers,correct,total,dur){
+  const pct=Math.round(correct/total*100);
+  const pass=pct>=85;
+  const color=pass?'var(--correct)':pct>=70?'var(--warn)':'var(--wrong)';
+
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-pct').style.color=color;
+  document.getElementById('r-frac').textContent=`${correct}/${total}`;
+
+  const circ=2*Math.PI*62;
+  const arc=document.getElementById('r-arc');
+  arc.style.stroke=color;
+  arc.style.strokeDashoffset=circ*(1-pct/100);
+
+  const pill=document.getElementById('r-pill');
+  pill.textContent=pass?'✓ PASSED':'✗ NOT PASSED';
+  pill.className='pass-pill '+(pass?'pass':'fail');
+  document.getElementById('r-note').textContent=pass?'You met the 85% pass threshold!':'Keep studying — pass threshold is 85% (51/60).';
+
+  document.getElementById('r-correct').textContent=correct;
+  document.getElementById('r-wrong').textContent=total-correct;
+  document.getElementById('r-time').textContent=fmtTime(dur);
+
+  // Categories
+  const cats={};
+  qs.forEach((q,i)=>{
+    if(!cats[q.category])cats[q.category]={c:0,t:0};
+    cats[q.category].t++;
+    if(answers[i]===q.correct)cats[q.category].c++;
+  });
+  document.getElementById('r-cats').innerHTML=Object.entries(cats)
+    .sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t)
+    .map(([cat,d])=>{
+      const cp=Math.round(d.c/d.t*100);
+      const cc=cp>=85?'var(--correct)':cp>=60?'var(--warn)':'var(--wrong)';
+      return`<div class="cat-row">
+        <span class="cat-name">${cat}</span>
+        <div class="cat-bar"><div class="cat-bar-fill" style="width:${cp}%;background:${cc}"></div></div>
+        <span class="cat-pct" style="color:${cc}">${cp}%</span>
+      </div>`;
+    }).join('');
+
+  // Wrong answers
+  const wrongs=qs.map((q,i)=>({q,sel:answers[i],i})).filter(x=>x.sel!==x.q.correct);
+  const revEl=document.getElementById('r-review');
+  if(!wrongs.length){
+    revEl.innerHTML='<div style="text-align:center;color:var(--correct);padding:16px;font-size:14px">🎉 Perfect score — no wrong answers!</div>';
+    return;
+  }
+  revEl.innerHTML=wrongs.slice(0,20).map(({q,sel})=>{
+    const selText=sel!==null?q.options[sel]:'Not answered';
+    return`<div class="review-item">
+      <div class="review-q">${q.question}</div>
+      <div class="review-ans wrong-ans">✗ ${selText}</div>
+      <div class="review-ans correct-ans">✓ ${q.options[q.correct]}</div>
+    </div>`;
+  }).join('');
+  if(wrongs.length>20)revEl.innerHTML+=`<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:8px">…and ${wrongs.length-20} more</div>`;
+}
+
+// ── Init ──
+renderHome();
+</script>
+</body>
+</html>
