@@ -387,6 +387,11 @@ function shuffle(arr){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
+// Shuffle a question's options randomly and update the correct index accordingly
+function prepQuestion(q){
+  const order=shuffle([0,1,2,3]);
+  return{...q,options:order.map(i=>q.options[i]),correct:order.indexOf(q.correct)};
+}
 const LETTERS=['A','B','C','D'];
 function capFirst(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function fmtTime(s){const m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')}
@@ -449,7 +454,7 @@ let P=null;
 function startPractice(){
   bumpStreak();
   const prog=loadProg();
-  let deck=shuffle(window.QUESTIONS);
+  let deck=shuffle(window.QUESTIONS).map(prepQuestion);
   // Surface questions with higher wrong ratios first
   deck.sort((a,b)=>{
     const pa=prog[a.id]||{c:0,w:0};
@@ -583,7 +588,7 @@ let E=null;
 
 function startExam(){
   bumpStreak();
-  const qs=shuffle(window.QUESTIONS).slice(0,60);
+  const qs=shuffle(window.QUESTIONS).slice(0,60).map(prepQuestion);
   E={qs,answers:new Array(60).fill(null),cur:0,start:Date.now(),timeLeft:3600,submitted:false};
   if(examTimerHandle)clearInterval(examTimerHandle);
   examTimerHandle=setInterval(tickTimer,1000);
